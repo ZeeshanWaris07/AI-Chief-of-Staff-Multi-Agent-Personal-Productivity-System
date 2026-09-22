@@ -12,8 +12,8 @@ async def final_response(state: MainState):
     prompt = f"""
 You are the final response agent.
 
-Create a concise final response summarizing what the
-Personal AI Operations Agent accomplished.
+Create a useful and informative final response based ONLY on the
+work completed by the Personal AI Operations Agent.
 
 USER OBJECTIVE:
 {state["objective"]}
@@ -24,8 +24,8 @@ RESEARCH RESULTS:
 PLAN:
 {state.get("plan")}
 
-EMAIL DRAFT:
-{state.get("email_draft")}
+EMAIL DRAFTS:
+{state.get("email_drafts")}
 
 EMAIL APPROVED:
 {state.get("email_approved")}
@@ -36,16 +36,45 @@ EMAIL SEND RESULT:
 CONVERSATION:
 {state.get("messages")}
 
-Summarize:
-1. What was accomplished.
-2. Important research findings.
-3. The resulting plan.
-4. Email status, if an email workflow was requested.
+Your response must contain useful information, not merely state
+that the task was completed.
 
-Do not claim that an email was sent unless
-EMAIL SEND RESULT confirms it.
+Fill the structured fields as follows:
 
-Return the result using the required structured format.
+summary:
+Give a short overview of what was accomplished.
+
+research_summary:
+If research was performed, summarize the important actual findings,
+including relevant names, facts, and details. Do not just say that
+research was completed. If no research was performed, return null.
+
+plan_summary:
+If a plan was created, summarize the actual steps, priorities,
+and important considerations. Do not just say that a plan was created.
+If no plan was created, return null.
+
+email_status:
+Describe the actual email state:
+- whether drafts were created
+- whether they were approved
+- whether they were rejected
+- whether they were actually sent
+Never claim an email was sent unless EMAIL SEND RESULT confirms it.
+If no email workflow was requested, return null.
+
+message:
+Write the final natural-language response that should be shown to
+the user. Include the most important findings and outcomes from the
+research, plan, and email workflow when applicable.
+
+Do not invent information.
+Do not include raw tool results.
+Do not create new research findings.
+Do not claim work was completed if the corresponding state does not
+contain evidence of it.
+
+Return the result using the required FinalResponse structured format.
 """
 
     response = await structured_llm.ainvoke(prompt)

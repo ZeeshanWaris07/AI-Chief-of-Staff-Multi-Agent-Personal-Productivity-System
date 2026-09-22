@@ -30,7 +30,7 @@ class PlanningState(TypedDict):
 
 class EmailState(TypedDict):
     messages : Annotated[list,add_messages]
-
+    research_results : str | None
     recipient: list[str]
     purpose: str
 

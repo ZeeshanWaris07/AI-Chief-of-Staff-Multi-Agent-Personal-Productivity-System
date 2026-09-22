@@ -24,9 +24,22 @@ def get_gmail_service():
             SCOPES
         )
 
-    # Refresh expired token
+    # Refresh expired access token
     if creds and creds.expired and creds.refresh_token:
-        creds.refresh(Request())
+
+        try:
+            creds.refresh(Request())
+
+            # Save refreshed token
+            with open(TOKEN_FILE, "w") as token:
+                token.write(creds.to_json())
+
+        except Exception:
+            # Refresh token is invalid/revoked
+            creds = None
+
+            if os.path.exists(TOKEN_FILE):
+                os.remove(TOKEN_FILE)
 
     # No valid credentials → start OAuth browser flow
     if not creds or not creds.valid:
@@ -36,11 +49,9 @@ def get_gmail_service():
             SCOPES
         )
 
-        creds = flow.run_local_server(
-            port=0
-        )
+        creds = flow.run_local_server(port=0)
 
-        # Save token for future runs
+        # Save new credentials
         with open(TOKEN_FILE, "w") as token:
             token.write(creds.to_json())
 

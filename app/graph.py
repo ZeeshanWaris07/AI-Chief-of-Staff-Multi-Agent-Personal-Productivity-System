@@ -84,6 +84,7 @@ async def run_email(state: MainState, runtime):
         "purpose": state["objective"],
         "drafts": [],
         "approved": None,
+        "research_results" : state['research_results'],
         "send_result": None,
         "messages": []
     }
