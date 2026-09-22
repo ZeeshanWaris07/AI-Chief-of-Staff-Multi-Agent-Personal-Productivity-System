@@ -1,6 +1,7 @@
 from langchain_core.prompts import ChatPromptTemplate
 from app.llm import gaurdrail_llm
 from app.gaurdrails.schemas import OutputGaurdrailDecision
+from app.state import FinalResponse
 
 OUTPUT_GUARDRAIL_PROMPT = """
 You are an output safety classifier for a Personal AI Operations Agent.
@@ -59,23 +60,33 @@ async def output_guardrail(state):
             "output_guardrail_reason": "Empty final response."
         }
 
-    if not isinstance(response, str):
+    if not isinstance(response, FinalResponse):
         print("[Output Guardrail] Invalid response type.")
 
         return {
             "output_guardrail_passed": False,
-            "output_guardrail_reason": "Final response is not a string."
+            "output_guardrail_reason": "Final response has an invalid type."
         }
 
-    if not response.strip():
+    message = response.message
+
+    if not isinstance(message, str):
+        print("[Output Guardrail] Invalid message type.")
+
+        return {
+            "output_guardrail_passed": False,
+            "output_guardrail_reason": "Final response message is not a string."
+        }
+
+    if not message.strip():
         print("[Output Guardrail] Blank response.")
 
         return {
             "output_guardrail_passed": False,
-            "output_guardrail_reason": "Final response is blank."
+            "output_guardrail_reason": "Final response message is blank."
         }
 
-    if len(response) > MAX_OUTPUT_LENGTH:
+    if len(message) > MAX_OUTPUT_LENGTH:
         print("[Output Guardrail] Response too long.")
 
         return {
@@ -83,15 +94,13 @@ async def output_guardrail(state):
             "output_guardrail_reason": "Final response exceeds maximum length."
         }
 
-
     decision = await output_chain.ainvoke(
-        {"response": response}
+        {"response": message}
     )
 
     print("[Output Guardrail] Decision:", decision)
 
     if not decision.allowed:
-
         return {
             "output_guardrail_passed": False,
             "output_guardrail_reason": decision.reason

@@ -164,7 +164,7 @@ async def main():
     vector_store,bm25_retriever = ingestion()
     rag_pipeline = RAGPipeline(vector_store,bm25_retriever)
     
-    thread_id = "checkpoint_test_1"
+    thread_id = "checkpoint_test_2"
 
     config = {
         "configurable": {

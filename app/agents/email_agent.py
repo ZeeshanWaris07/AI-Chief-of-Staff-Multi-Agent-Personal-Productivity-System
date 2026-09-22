@@ -33,7 +33,7 @@ Use search_mail when you need to find emails.
 
 Use get_mail when you need to read a specific email.
 
-Use send_mail when an email needs to be sent.
+Use send_mail when you need to send emails to other persons.
 
 You may make multiple send_mail calls when needed.
 
