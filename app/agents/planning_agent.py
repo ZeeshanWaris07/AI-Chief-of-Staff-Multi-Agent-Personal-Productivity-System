@@ -29,6 +29,7 @@ The plan should:
 - contain logical actionable steps
 - identify priorities
 - identify potential risks
+
 """
 
     else:
