@@ -101,6 +101,9 @@ class TestToolControllerAndHistory:
             ]
         }
 
+
+
+
         res = handle_duplicate_tools_node(state)
 
         assert "messages" in res
